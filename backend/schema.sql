@@ -1,0 +1,158 @@
+CREATE TABLE IF NOT EXISTS users (
+  id VARCHAR(36) PRIMARY KEY,
+  display_name VARCHAR(120) NOT NULL,
+  email VARCHAR(254) NOT NULL UNIQUE,
+  password_salt CHAR(32) NOT NULL,
+  password_hash CHAR(128) NOT NULL,
+  account_type ENUM('BUYER','SELLER') NOT NULL DEFAULT 'BUYER',
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS auth_sessions (
+  token_hash CHAR(64) PRIMARY KEY,
+  user_id VARCHAR(36) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX auth_sessions_user_expiry (user_id, expires_at),
+  CONSTRAINT auth_sessions_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS service_listings (
+  id VARCHAR(64) PRIMARY KEY,
+  title VARCHAR(120) NOT NULL,
+  category VARCHAR(80) NOT NULL,
+  description TEXT NOT NULL,
+  price DECIMAL(12,2) NOT NULL,
+  price_max DECIMAL(12,2) NULL,
+  negotiable BOOLEAN NOT NULL DEFAULT FALSE,
+  location VARCHAR(160) NOT NULL,
+  availability VARCHAR(255) NOT NULL,
+  seller_name VARCHAR(100) NOT NULL DEFAULT 'VAYRO seller',
+  seller_user_id VARCHAR(36) NULL,
+  status ENUM('ACTIVE','PAUSED','REMOVED') NOT NULL DEFAULT 'ACTIVE',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS service_bookings (
+  id VARCHAR(64) PRIMARY KEY,
+  title VARCHAR(120) NOT NULL,
+  provider VARCHAR(100) NOT NULL,
+  price DECIMAL(12,2) NOT NULL,
+  price_min DECIMAL(12,2) NULL,
+  price_max DECIMAL(12,2) NULL,
+  price_negotiable BOOLEAN NOT NULL DEFAULT FALSE,
+  requested_date VARCHAR(16) NOT NULL,
+  requested_time VARCHAR(16) NOT NULL,
+  service_id VARCHAR(64) NULL,
+  buyer_user_id VARCHAR(36) NULL,
+  provider_user_id VARCHAR(36) NULL,
+  availability VARCHAR(255) NOT NULL DEFAULT '',
+  status VARCHAR(48) NOT NULL DEFAULT 'PENDING',
+  payment_method VARCHAR(30) NULL,
+  reviewed BOOLEAN NOT NULL DEFAULT FALSE,
+  rating TINYINT UNSIGNED NULL,
+  comment VARCHAR(300) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS events (
+  id VARCHAR(64) PRIMARY KEY,
+  title VARCHAR(150) NOT NULL,
+  category VARCHAR(80) NOT NULL,
+  description TEXT NOT NULL,
+  venue VARCHAR(180) NOT NULL,
+  location VARCHAR(160) NOT NULL,
+  event_date VARCHAR(16) NOT NULL,
+  event_time VARCHAR(16) NOT NULL,
+  price DECIMAL(12,2) NULL,
+  organizer_name VARCHAR(100) NOT NULL DEFAULT 'VAYRO organizer',
+  booking_url VARCHAR(500) NULL,
+  status ENUM('PUBLISHED','PAUSED','REMOVED') NOT NULL DEFAULT 'PUBLISHED',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX events_category_date (category, event_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS market_products (
+  id VARCHAR(64) PRIMARY KEY,
+  title VARCHAR(150) NOT NULL,
+  category VARCHAR(100) NOT NULL,
+  description TEXT NOT NULL,
+  price DECIMAL(12,2) NOT NULL,
+  location VARCHAR(160) NOT NULL,
+  seller_name VARCHAR(100) NOT NULL DEFAULT 'VAYRO seller',
+  seller_user_id VARCHAR(36) NULL,
+  is_demo BOOLEAN NOT NULL DEFAULT FALSE,
+  status ENUM('ACTIVE','PAUSED','REMOVED') NOT NULL DEFAULT 'ACTIVE',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS product_orders (
+  id VARCHAR(64) PRIMARY KEY,
+  product_id VARCHAR(64) NOT NULL,
+  product_title VARCHAR(150) NOT NULL,
+  price DECIMAL(12,2) NOT NULL,
+  payment_method ENUM('CARD','BANK_TRANSFER','PAY_ON_DELIVERY') NOT NULL,
+  status VARCHAR(32) NOT NULL,
+  buyer_user_id VARCHAR(36) NULL,
+  seller_user_id VARCHAR(36) NULL,
+  is_demo BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX product_orders_product (product_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS product_reviews (
+  id VARCHAR(64) PRIMARY KEY,
+  order_id VARCHAR(64) NOT NULL UNIQUE,
+  product_id VARCHAR(64) NOT NULL,
+  buyer_user_id VARCHAR(36) NOT NULL,
+  seller_user_id VARCHAR(36) NULL,
+  rating TINYINT UNSIGNED NOT NULL,
+  comment VARCHAR(500) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX product_reviews_product (product_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id VARCHAR(64) PRIMARY KEY,
+  related_type ENUM('SERVICE_BOOKING','PRODUCT_ORDER') NOT NULL,
+  related_id VARCHAR(64) NOT NULL,
+  sender_user_id VARCHAR(36) NOT NULL,
+  message TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX chat_related (related_type, related_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS payment_transactions (
+  id VARCHAR(64) PRIMARY KEY,
+  reference VARCHAR(100) NOT NULL UNIQUE,
+  user_id VARCHAR(36) NOT NULL,
+  related_type ENUM('SERVICE_BOOKING','PRODUCT_ORDER') NOT NULL,
+  related_id VARCHAR(64) NOT NULL,
+  amount DECIMAL(12,2) NOT NULL,
+  currency CHAR(3) NOT NULL DEFAULT 'NGN',
+  status VARCHAR(24) NOT NULL DEFAULT 'INITIALIZING',
+  authorization_url VARCHAR(500) NULL,
+  refund_id VARCHAR(64) NULL,
+  refund_status VARCHAR(24) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX payment_owner_related (user_id, related_type, related_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS opportunities (
+  id VARCHAR(64) PRIMARY KEY,
+  title VARCHAR(150) NOT NULL,
+  category VARCHAR(80) NOT NULL,
+  description TEXT NOT NULL,
+  organization VARCHAR(150) NOT NULL,
+  location VARCHAR(160) NOT NULL,
+  compensation VARCHAR(120) NULL,
+  requirements_text TEXT NULL,
+  deadline VARCHAR(16) NULL,
+  application_url VARCHAR(500) NULL,
+  is_demo BOOLEAN NOT NULL DEFAULT FALSE,
+  status ENUM('PUBLISHED','PAUSED','REMOVED') NOT NULL DEFAULT 'PUBLISHED',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX opportunities_category (category)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -1,0 +1,1478 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#123c35" />
+  <title>VAYRO — Find what you need</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #173630;
+      --muted: #71827d;
+      --green: #123c35;
+      --green-2: #e8f2ed;
+      --lime: #d7ef86;
+      --paper: #f7f8f3;
+      --white: #fff;
+      --line: #e7ebe4;
+      --coral: #f1785d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #e5ece7;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .stage { min-height: 100vh; display: grid; place-items: center; padding: 30px 16px; }
+    .phone {
+      width: min(100%, 420px);
+      min-height: 850px;
+      max-height: 920px;
+      overflow: hidden;
+      border: 8px solid #1d2925;
+      border-radius: 38px;
+      background: var(--paper);
+      box-shadow: 0 30px 80px #1736302b;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .status { height: 29px; padding: 8px 22px 0; display:flex; justify-content:space-between; font-size:11px; font-weight:750; color:#fff; background:var(--green); }
+    .top {
+      background: var(--green);
+      color: white;
+      padding: 9px 22px 22px;
+      border-radius: 0 0 26px 26px;
+    }
+    .brand-row { display:flex; justify-content:space-between; align-items:center; }
+    .brand { display:flex; align-items:center; gap:9px; font-weight:900; letter-spacing:2px; font-size:19px; }
+    .brand-mark { width:29px; height:29px; border-radius:10px 10px 10px 3px; background:var(--lime); color:var(--green); display:grid; place-items:center; font-size:16px; letter-spacing:0; transform:rotate(-5deg); }
+    .location { color:#d4e4dc; font-size:12px; margin-top:18px; }
+    .location strong { color:#fff; font-size:14px; display:block; margin-top:3px; }
+    .avatar { width:36px; height:36px; border-radius:50%; background:#315b50; display:grid; place-items:center; color:#e8f2ed; font-weight:800; border:1px solid #658379; }
+    .headline { font-size:27px; line-height:1.12; letter-spacing:-.8px; margin:19px 0 16px; max-width:300px; }
+    .headline span { color:var(--lime); }
+    .search { display:flex; align-items:center; gap:10px; background:#fff; color:#75847e; border-radius:15px; padding:0 14px; height:48px; box-shadow:0 5px 18px #001c171a; }
+    .search-icon { font-size:19px; color:var(--green); }
+    .search input { border:0; outline:0; width:100%; color:var(--ink); background:transparent; font-size:13px; }
+    .search input::placeholder { color:#92a099; }
+    main { padding:18px 18px 14px; flex:1; overflow:auto; scrollbar-width:none; }
+    main::-webkit-scrollbar { display:none; }
+    .section-head { display:flex; justify-content:space-between; align-items:center; margin:4px 2px 12px; }
+    .section-head h2 { font-size:16px; margin:0; letter-spacing:-.3px; }
+    .text-button { border:0; background:none; color:#477b61; font-weight:750; font-size:11px; padding:5px; }
+    .categories { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; }
+    .category { min-width:0; border:1px solid var(--line); background:#fff; border-radius:16px; padding:12px 4px 10px; display:flex; flex-direction:column; align-items:center; gap:7px; color:var(--ink); font-size:10px; font-weight:750; transition:.16s; }
+    .category:hover,.category.active { border-color:#b6d2bc; background:#eef6ed; transform:translateY(-1px); }
+    .cat-icon { width:36px; height:36px; border-radius:12px; display:grid; place-items:center; font-size:18px; background:#f0f3ec; }
+    .category.active .cat-icon { background:#dcebdc; }
+    .service-section { margin-top:23px; }
+    .service-card { border:1px solid var(--line); background:#fff; border-radius:20px; overflow:hidden; box-shadow:0 6px 22px #193c3010; }
+    .service-art { height:146px; position:relative; overflow:hidden; background:linear-gradient(130deg,#dce9ce,#bdd5c4 55%,#91b4a0); }
+    .service-art::before { content:""; position:absolute; width:190px; height:190px; border-radius:50%; top:-76px; right:-22px; background:#f0d3a4; opacity:.9; }
+    .service-art::after { content:""; position:absolute; width:260px; height:90px; border-radius:50% 50% 0 0; bottom:-28px; left:-30px; background:#507864; transform:rotate(-8deg); }
+    .art-home { position:absolute; z-index:1; left:28px; bottom:23px; width:94px; height:75px; background:#f7f5e9; border-radius:6px 6px 2px 2px; box-shadow:inset 0 -10px #e5dac1; }
+    .art-home::before { content:""; position:absolute; left:-11px; top:-30px; width:0; height:0; border-left:58px solid transparent; border-right:58px solid transparent; border-bottom:40px solid #bb785c; }
+    .art-window { position:absolute; z-index:2; left:55px; bottom:46px; width:22px; height:25px; border:3px solid #d2b38b; background:#b8d9de; }
+    .art-person { position:absolute; z-index:3; right:57px; bottom:22px; width:34px; height:53px; border-radius:17px 17px 9px 9px; background:#f1785d; transform:rotate(-8deg); }
+    .art-person::before { content:""; position:absolute; width:23px; height:23px; border-radius:50%; background:#875b41; left:5px; top:-19px; }
+    .art-spark { position:absolute; z-index:4; right:31px; top:25px; color:#fff; font-size:25px; }
+    .featured-tag { position:absolute; z-index:5; top:12px; left:12px; padding:6px 9px; border-radius:20px; background:#fff; color:#315b49; font-size:9px; font-weight:850; letter-spacing:.4px; }
+    .save { position:absolute; z-index:5; top:10px; right:11px; width:31px; height:31px; border:0; border-radius:50%; background:#ffffffde; color:#45645a; font-size:16px; }
+    .service-body { padding:13px 14px 14px; }
+    .service-topline { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+    .service-title { margin:0; font-size:15px; letter-spacing:-.2px; }
+    .price { white-space:nowrap; font-size:14px; font-weight:900; color:var(--green); }
+    .price small { font-size:9px; color:var(--muted); font-weight:600; }
+    .provider { display:flex; align-items:center; gap:7px; color:#78877f; font-size:10px; margin-top:7px; }
+    .provider-avatar { width:20px; height:20px; border-radius:50%; background:#e2c19e; color:#654b38; display:grid; place-items:center; font-size:9px; font-weight:800; }
+    .rating { margin-left:auto; color:#956c13; font-weight:800; }
+    .service-desc { color:#78877f; font-size:11px; line-height:1.45; margin:10px 0 12px; }
+    .card-actions { display:grid; grid-template-columns:1fr 1.3fr; gap:8px; }
+    .outline-btn,.primary-btn { border-radius:11px; height:39px; font-size:11px; font-weight:800; }
+    .outline-btn { background:white; color:var(--green); border:1px solid #cddbd1; }
+    .primary-btn { background:var(--green); color:#fff; border:0; box-shadow:0 4px 10px #123c3520; }
+    .bottom-nav { flex-shrink:0; min-height:69px; background:#fff; border-top:1px solid var(--line); padding:8px 10px max(8px,env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(4,1fr); }
+    .nav-item { border:0; background:none; color:#97a39c; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:9px; font-weight:700; }
+    .nav-item span:first-child { font-size:18px; line-height:20px; }
+    .nav-item.active { color:var(--green); }
+    .nav-dot { width:4px; height:4px; background:var(--coral); border-radius:50%; margin-top:-3px; }
+    .toast { position:absolute; z-index:30; left:50%; bottom:80px; transform:translate(-50%,12px); opacity:0; pointer-events:none; white-space:nowrap; color:#fff; background:#183b34; padding:11px 16px; border-radius:14px; font-size:12px; box-shadow:0 8px 30px #102d2670; transition:.2s; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .modal-backdrop { position:absolute; inset:0; background:#10272288; z-index:20; display:none; align-items:end; justify-content:center; }
+    .modal-backdrop.open { display:flex; }
+    .sheet { width:100%; background:#fff; border-radius:24px 24px 25px 25px; padding:19px 20px 22px; box-shadow:0 -10px 40px #0002; animation:rise .2s ease-out; }
+    @keyframes rise { from { transform:translateY(28px); opacity:.5 } to { transform:translateY(0); opacity:1 } }
+    .handle { width:38px; height:4px; border-radius:5px; background:#dce2dc; margin:0 auto 17px; }
+    .sheet-head { display:flex; justify-content:space-between; align-items:flex-start; }
+    .sheet h3 { margin:0; font-size:18px; }
+    .sheet p { color:#74837b; font-size:12px; line-height:1.5; margin:7px 0 15px; }
+    .close { border:0; background:#f0f3ef; border-radius:50%; width:30px; height:30px; color:#3d5a50; font-size:17px; }
+    .step { display:flex; gap:11px; padding:11px 0; border-top:1px solid #edf0eb; align-items:center; }
+    .step-icon { flex:0 0 29px; height:29px; border-radius:10px; background:#eef4ed; color:#49755d; display:grid; place-items:center; font-size:13px; font-weight:900; }
+    .step strong { display:block; font-size:12px; }
+    .step small { color:#87948c; font-size:10px; }
+    .sheet .primary-btn { width:100%; margin-top:15px; height:44px; }
+    @media (max-width:480px) {
+      body { background:var(--paper); }
+      .stage { display:block; padding:0; min-height:100dvh; }
+      .phone { width:100%; min-height:100dvh; max-height:none; border:0; border-radius:0; box-shadow:none; }
+      .status { padding-top:max(8px, env(safe-area-inset-top)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="phone" role="application" aria-label="VAYRO app preview">
+      <div class="status"><span>9:41</span><span>●●● &nbsp; Wi-Fi &nbsp; 100%</span></div>
+      <header class="top">
+        <div class="brand-row">
+          <div class="brand"><span class="brand-mark">V</span> VAYRO</div>
+          <div class="avatar" aria-label="Profile">A</div>
+        </div>
+        <div class="location">YOUR AREA <strong>Explore nearby <span aria-hidden="true">⌄</span></strong></div>
+        <h1 class="headline">Find what you need.<br /><span>All in one place.</span></h1>
+        <label class="search"><span class="search-icon" aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Services, events, products…" /><span aria-hidden="true">☷</span></label>
+      </header>
+      <main>
+        <section aria-labelledby="exploreHeading">
+          <div class="section-head"><h2 id="exploreHeading">Explore VAYRO</h2><button class="text-button" id="seeAll">See all</button></div>
+          <div class="categories">
+            <button class="category active" data-label="Services"><span class="cat-icon">✦</span><span>Services</span></button>
+            <button class="category" data-label="Events"><span class="cat-icon">◷</span><span>Events</span></button>
+            <button class="category" data-label="Marketplace"><span class="cat-icon">▱</span><span>Market</span></button>
+            <button class="category" data-label="Opportunities"><span class="cat-icon">↗</span><span>Opportunities</span></button>
+          </div>
+        </section>
+        <section class="service-section" aria-labelledby="serviceHeading">
+          <div class="section-head"><h2 id="serviceHeading">Services near you</h2><button class="text-button" id="browse">Browse →</button></div>
+          <article class="service-card">
+            <div class="service-art" aria-label="Illustration of a home service">
+              <span class="featured-tag">POPULAR SERVICE</span><button class="save" aria-label="Save service" id="saveBtn">♡</button>
+              <span class="art-home"></span><span class="art-window"></span><span class="art-person"></span><span class="art-spark">✦</span>
+            </div>
+            <div class="service-body">
+              <div class="service-topline"><h3 class="service-title">Home cleaning</h3><div class="price">₦18,000 <small>/ visit</small></div></div>
+              <div class="provider"><span class="provider-avatar">KM</span><span>Keji’s Home Care</span><span class="rating">★ 4.9</span></div>
+              <p class="service-desc">A fresh, tidy home made simple. Choose a time that works from the provider’s weekly availability.</p>
+              <div class="card-actions"><button class="outline-btn" id="messageBtn">Message</button><button class="primary-btn" id="requestBtn">Request booking</button></div>
+            </div>
+          </article>
+        </section>
+        <div style="height:14px"></div>
+      </main>
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-nav="Home"><span>⌂</span><span>Home</span><i class="nav-dot"></i></button>
+        <button class="nav-item" data-nav="Search"><span>⌕</span><span>Search</span></button>
+        <button class="nav-item" data-nav="Bookings"><span>▣</span><span>Bookings</span></button>
+        <button class="nav-item" data-nav="Profile"><span>◉</span><span>Profile</span></button>
+      </nav>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="sheet"><div class="handle"></div><div class="sheet-head"><div><h3 id="modalTitle">Your booking request</h3><p id="modalText">You’ll choose an available day and time. The provider must accept before you pay.</p></div><button class="close" id="closeModal" aria-label="Close">×</button></div>
+          <div class="step"><span class="step-icon">1</span><div><strong>Request a time</strong><small>Pick from the provider’s available hours</small></div></div>
+          <div class="step"><span class="step-icon">2</span><div><strong>Provider accepts</strong><small>Your request stays pending until then</small></div></div>
+          <div class="step"><span class="step-icon">3</span><div><strong>Pay the fixed price</strong><small>Payment success confirms the booking</small></div></div>
+          <button class="primary-btn" id="gotIt">Got it</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1900);
+    }
+    const modal = document.getElementById('modal');
+    function closeModal() { modal.classList.remove('open'); }
+    document.getElementById('requestBtn').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    document.getElementById('gotIt').addEventListener('click', () => { closeModal(); showToast('Booking flow previewed'); });
+    modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(); });
+    document.getElementById('messageBtn').addEventListener('click', () => showToast('Messaging opens with the provider'));
+    document.getElementById('saveBtn').addEventListener('click', (event) => {
+      const saved = event.currentTarget.textContent === '♥';
+      event.currentTarget.textContent = saved ? '♡' : '♥';
+      showToast(saved ? 'Removed from saved services' : 'Saved to your services');
+    });
+    document.querySelectorAll('.category').forEach((button) => button.addEventListener('click', () => {
+      document.querySelectorAll('.category').forEach((item) => item.classList.remove('active'));
+      button.classList.add('active');
+      const label = button.dataset.label;
+      document.getElementById('serviceHeading').textContent = label === 'Services' ? 'Services near you' : `${label} coming next`;
+      if (label !== 'Services') showToast(`${label} is in VAYRO’s full plan`);
+    }));
+    document.querySelectorAll('.nav-item').forEach((button) => button.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('active'));
+      button.classList.add('active');
+      showToast(`${button.dataset.nav} preview`);
+    }));
+    document.getElementById('browse').addEventListener('click', () => showToast('Service listings preview'));
+    document.getElementById('seeAll').addEventListener('click', () => showToast('Four VAYRO areas: services, events, market, opportunities'));
+    document.getElementById('searchInput').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && event.currentTarget.value.trim()) showToast(`Searching VAYRO for “${event.currentTarget.value.trim()}”`);
+    });
+  </script>
+<!-- VAYRO services behavior -->
+<script>
+(() => {
+  const modal = document.getElementById('modal');
+  const sheet = modal.querySelector('.sheet');
+  const search = document.getElementById('searchInput');
+  const card = document.querySelector('.service-card');
+  const section = document.querySelector('.service-section');
+  const serviceButton = document.querySelector('[data-label="Services"]');
+  const noResults = document.createElement('p');
+  noResults.textContent = 'No services match that search. Try another word.';
+  noResults.style.cssText = 'display:none;color:#71827d;font-size:12px;padding:14px 4px;';
+  section.appendChild(noResults);
+
+  function toast(message) {
+    const item = document.getElementById('toast');
+    item.textContent = message;
+    item.classList.add('show');
+    clearTimeout(window.vayroToastTimer);
+    window.vayroToastTimer = setTimeout(() => item.classList.remove('show'), 1900);
+  }
+  function closeModal() { modal.classList.remove('open'); }
+  function showSheet(title, content) {
+    sheet.innerHTML = '<div class="handle"></div><div class="sheet-head"><div><h3>' +
+      title + '</h3></div><button class="close" type="button" aria-label="Close">×</button></div>' + content;
+    sheet.querySelector('.close').addEventListener('click', closeModal);
+    modal.classList.add('open');
+  }
+  function showBookingForm() {
+    showSheet('Request a booking',
+      '<p>Choose a preferred day and time. The provider will accept or decline before payment.</p>' +
+      '<label style="display:block;font-size:11px;font-weight:750;margin:12px 0 5px">Day' +
+      '<select id="bookingDay" style="display:block;width:100%;margin-top:6px;padding:11px;border:1px solid #dce5dd;border-radius:10px;background:#fff">' +
+      '<option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select></label>' +
+      '<label style="display:block;font-size:11px;font-weight:750;margin:12px 0 5px">Preferred start time' +
+      '<select id="bookingTime" style="display:block;width:100%;margin-top:6px;padding:11px;border:1px solid #dce5dd;border-radius:10px;background:#fff">' +
+      '<option>9:00 AM</option><option>12:00 PM</option><option>3:00 PM</option></select></label>' +
+      '<p style="font-size:10px;margin:9px 0">Sample provider hours: Mon/Thu 9 AM–6 PM; Tue/Wed/Fri 9 AM–5 PM.</p>' +
+      '<button class="primary-btn" id="sendBooking" style="width:100%;height:44px;margin-top:6px">Send request</button>');
+    document.getElementById('sendBooking').addEventListener('click', () => {
+      showPending(document.getElementById('bookingDay').value, document.getElementById('bookingTime').value);
+    });
+  }
+  function showPending(day, time) {
+    showSheet('Request sent',
+      '<p>Your request for <strong>' + day + ' at ' + time + '</strong> is <strong>pending</strong>. The provider must accept before you pay.</p>' +
+      '<div class="step"><span class="step-icon">✓</span><div><strong>Request sent to Keji’s Home Care</strong><small>Demo preview: no message was sent to a real provider.</small></div></div>' +
+      '<button class="primary-btn" id="simulateAccept" style="width:100%;height:44px;margin-top:15px">Simulate provider accepting</button>');
+    document.getElementById('simulateAccept').addEventListener('click', () => showPayment(day, time, false));
+  }
+  function showPayment(day, time, failed) {
+    showSheet(failed ? 'Payment not completed' : 'Provider accepted',
+      '<p>' + (failed ? 'The booking is still awaiting payment. You can retry.' : 'Keji’s Home Care accepted your request. Pay the fixed listing price to confirm.') + '</p>' +
+      '<div class="step"><span class="step-icon">₦</span><div><strong>₦18,000 fixed price</strong><small>Demo payment only—no real charge will be made.</small></div></div>' +
+      '<button class="primary-btn" id="demoPay" style="width:100%;height:44px;margin-top:15px">' + (failed ? 'Retry demo payment' : 'Pay ₦18,000 (demo)') + '</button>' +
+      (failed ? '' : '<button class="outline-btn" id="simulateFailure" style="width:100%;margin-top:8px">Simulate failed payment</button>'));
+    document.getElementById('demoPay').addEventListener('click', () => showConfirmed(day, time));
+    if (!failed) document.getElementById('simulateFailure').addEventListener('click', () => showPayment(day, time, true));
+  }
+  function showConfirmed(day, time) {
+    showSheet('Booking confirmed ✓',
+      '<p>Your payment succeeded in this demo. Your service booking for <strong>' + day + ' at ' + time + '</strong> is now confirmed.</p>' +
+      '<div class="step"><span class="step-icon">✓</span><div><strong>Status: CONFIRMED</strong><small>In the full app, the backend will verify payment and save this booking.</small></div></div>' +
+      '<button class="primary-btn" id="doneBooking" style="width:100%;height:44px;margin-top:15px">Done</button>');
+    document.getElementById('doneBooking').addEventListener('click', closeModal);
+  }
+  function showMessage() {
+    showSheet('Message the provider',
+      '<p>Ask Keji’s Home Care a question before requesting a booking.</p>' +
+      '<textarea id="demoMessage" rows="3" maxlength="240" placeholder="Write a message…" style="width:100%;resize:vertical;padding:11px;border:1px solid #dce5dd;border-radius:10px;font:inherit;font-size:12px"></textarea>' +
+      '<p style="font-size:10px;margin:8px 0">Demo only: this message stays in the preview and is not sent.</p>' +
+      '<button class="primary-btn" id="sendDemoMessage" style="width:100%;height:44px">Send demo message</button>');
+    document.getElementById('sendDemoMessage').addEventListener('click', () => {
+      const text = document.getElementById('demoMessage').value.trim();
+      if (!text) { toast('Type a message first'); return; }
+      closeModal();
+      toast('Demo message ready—nothing was sent');
+    });
+  }
+
+  const oldRequest = document.getElementById('requestBtn');
+  oldRequest.replaceWith(oldRequest.cloneNode(true));
+  const oldMessage = document.getElementById('messageBtn');
+  oldMessage.replaceWith(oldMessage.cloneNode(true));
+  document.getElementById('requestBtn').addEventListener('click', showBookingForm);
+  document.getElementById('messageBtn').addEventListener('click', showMessage);
+
+  const oldSave = document.getElementById('saveBtn');
+  oldSave.replaceWith(oldSave.cloneNode(true));
+  document.getElementById('saveBtn').addEventListener('click', () => toast('Saved services are a preview feature'));
+
+  search.addEventListener('input', () => {
+    const query = search.value.trim().toLowerCase();
+    const match = card.textContent.toLowerCase().includes(query);
+    card.style.display = match ? '' : 'none';
+    noResults.style.display = match ? 'none' : 'block';
+  });
+  serviceButton.addEventListener('click', () => {
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast('Services is ready to browse');
+  });
+})();
+</script>
+<!-- VAYRO services page navigation -->
+<style>
+  .services-page { display:none; flex:1; overflow-y:auto; background:var(--paper); padding:18px; }
+  .services-page-head { background:var(--green); color:#fff; border-radius:19px; padding:16px; margin-bottom:18px; }
+  .services-page-head button { border:0; background:transparent; color:#d7ef86; font-weight:800; padding:0 0 12px; }
+  .services-page-head h1 { font-size:24px; margin:0; }
+  .services-page-head p { color:#d4e4dc; font-size:12px; line-height:1.45; margin:7px 0 14px; }
+  .services-search { display:flex; align-items:center; gap:8px; background:#fff; border-radius:12px; padding:0 11px; height:42px; color:var(--green); }
+  .services-search input { width:100%; border:0; outline:0; background:transparent; font-size:12px; color:var(--ink); }
+  .services-page .section-head { padding:0 2px; margin-top:0; }
+</style>
+<script>
+(() => {
+  const phone = document.querySelector('.phone');
+  const homeHeader = document.querySelector('.top');
+  const homeMain = document.querySelector('main');
+  const card = document.querySelector('.service-card');
+  const placeholder = document.createElement('div');
+  placeholder.id = 'serviceCardHomePlaceholder';
+  card.before(placeholder);
+
+  const page = document.createElement('section');
+  page.id = 'servicesPage';
+  page.className = 'services-page';
+  page.setAttribute('aria-label', 'Services');
+  page.innerHTML =
+    '<div class="services-page-head">' +
+      '<button type="button" id="backHome">← Back to home</button>' +
+      '<h1>Services</h1>' +
+      '<p>Find a provider, ask a question, and request a time from their availability.</p>' +
+      '<label class="services-search"><span aria-hidden="true">⌕</span><input id="servicesPageSearch" type="search" placeholder="Search services or providers…" /></label>' +
+    '</div>' +
+    '<div class="section-head"><h2>Available services</h2></div>' +
+    '<div id="servicesPageResults"></div>' +
+    '<p id="servicesNoResults" style="display:none;color:#71827d;font-size:12px;padding:14px 4px">No services match that search. Try another word.</p>';
+  phone.insertBefore(page, document.querySelector('.bottom-nav'));
+  document.getElementById('servicesPageResults').appendChild(card);
+
+  function openServices() {
+    homeHeader.style.display = 'none';
+    homeMain.style.display = 'none';
+    page.style.display = 'block';
+    document.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('active'));
+    document.getElementById('servicesPageSearch').value = '';
+    card.style.display = '';
+    document.getElementById('servicesNoResults').style.display = 'none';
+    document.getElementById('servicesPageSearch').focus();
+    page.scrollTop = 0;
+  }
+  function goHome() {
+    page.style.display = 'none';
+    homeHeader.style.display = '';
+    homeMain.style.display = '';
+    placeholder.after(card);
+    document.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('active'));
+    document.querySelector('[data-nav="Home"]').classList.add('active');
+  }
+
+  const servicesButton = document.querySelector('[data-label="Services"]');
+  const newServicesButton = servicesButton.cloneNode(true);
+  servicesButton.replaceWith(newServicesButton);
+  newServicesButton.addEventListener('click', openServices);
+
+  const browseButton = document.getElementById('browse');
+  const newBrowseButton = browseButton.cloneNode(true);
+  browseButton.replaceWith(newBrowseButton);
+  newBrowseButton.addEventListener('click', openServices);
+
+  document.getElementById('backHome').addEventListener('click', goHome);
+  document.querySelector('[data-nav="Home"]').addEventListener('click', goHome);
+
+  document.getElementById('servicesPageSearch').addEventListener('input', (event) => {
+    const query = event.currentTarget.value.trim().toLowerCase();
+    const match = card.textContent.toLowerCase().includes(query);
+    card.style.display = match ? '' : 'none';
+    document.getElementById('servicesNoResults').style.display = match ? 'none' : 'block';
+  });
+})();
+</script>
+<!-- VAYRO seller service listings -->
+<style>
+  #addServiceBtn { width:100%; margin:0 0 14px; height:42px; }
+  .seller-listing-card { border:1px solid var(--line); background:#fff; border-radius:18px; padding:14px; margin:12px 0; box-shadow:0 5px 18px #193c300d; }
+  .seller-listing-card h3 { margin:0; font-size:15px; }
+  .seller-listing-card p { color:#71827d; font-size:11px; line-height:1.45; margin:8px 0; }
+  .seller-listing-meta { color:#52705f; font-size:10px; line-height:1.6; }
+  .listing-form label { display:block; font-size:11px; font-weight:750; margin:11px 0 5px; }
+  .listing-form input,.listing-form select,.listing-form textarea { display:block; width:100%; margin-top:5px; padding:10px; border:1px solid #dce5dd; border-radius:10px; background:#fff; color:var(--ink); font:inherit; font-size:12px; }
+  .listing-form textarea { resize:vertical; }
+  .listing-note { color:#71827d; font-size:10px; line-height:1.45; margin:9px 0; }
+</style>
+<script>
+(() => {
+  const page = document.getElementById('servicesPage');
+  const results = document.getElementById('servicesPageResults');
+  const modal = document.getElementById('modal');
+  const sheet = modal.querySelector('.sheet');
+  const storageKey = 'vayroServiceListings';
+  const heading = page.querySelector('.section-head');
+  const addButton = document.createElement('button');
+  addButton.id = 'addServiceBtn';
+  addButton.className = 'primary-btn';
+  addButton.type = 'button';
+  addButton.textContent = '+ List a service';
+  heading.after(addButton);
+
+  function getListings() {
+    try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); }
+    catch { return []; }
+  }
+  function closeForm() { modal.classList.remove('open'); }
+  function showForm() {
+    sheet.innerHTML =
+      '<div class="handle"></div><div class="sheet-head"><div><h3>List a service</h3></div>' +
+      '<button class="close" type="button" aria-label="Close">×</button></div>' +
+      '<p>Add the details customers need to find your service.</p>' +
+      '<form class="listing-form" id="sellerServiceForm">' +
+      '<label>Service title<input name="title" required maxlength="70" placeholder="For example, home cleaning" /></label>' +
+      '<label>Category<select name="category" required><option value="">Choose a category</option><option>Home services</option><option>Beauty & wellness</option><option>Repairs</option><option>Tutoring</option><option>Other</option></select></label>' +
+      '<label>Description<textarea name="description" required maxlength="400" rows="3" placeholder="Describe what your service includes"></textarea></label>' +
+      '<label>Fixed price (₦)<input name="price" type="number" min="1" step="1" required placeholder="18000" /></label>' +
+      '<label>Service location<input name="location" required maxlength="100" placeholder="Area or Online" /></label>' +
+      '<label>Available days and hours<textarea name="availability" required maxlength="180" rows="2" placeholder="Example: Mon, Thu 9 AM–6 PM; Tue, Wed, Fri 9 AM–5 PM"></textarea></label>' +
+      '<p class="listing-note">This preview saves the listing on this device only. It does not publish to the VAYRO backend.</p>' +
+      '<button class="primary-btn" type="submit" style="width:100%;height:44px;margin-top:5px">Add service to preview</button></form>';
+    sheet.querySelector('.close').addEventListener('click', closeForm);
+    modal.classList.add('open');
+    document.getElementById('sellerServiceForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      const listing = {
+        id: Date.now(),
+        title: String(data.get('title')).trim(),
+        category: String(data.get('category')).trim(),
+        description: String(data.get('description')).trim(),
+        price: Number(data.get('price')),
+        location: String(data.get('location')).trim(),
+        availability: String(data.get('availability')).trim()
+      };
+      const listings = getListings();
+      listings.unshift(listing);
+      localStorage.setItem(storageKey, JSON.stringify(listings));
+      renderListings();
+      closeForm();
+      page.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const search = document.getElementById('servicesPageSearch');
+      search.value = '';
+      document.querySelector('.service-card').style.display = '';
+      document.getElementById('servicesNoResults').style.display = 'none';
+      document.getElementById('toast').textContent = 'Your service was added to this preview';
+      document.getElementById('toast').classList.add('show');
+      clearTimeout(window.vayroSellerToastTimer);
+      window.vayroSellerToastTimer = setTimeout(() => document.getElementById('toast').classList.remove('show'), 2200);
+    });
+  }
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (character) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[character]);
+  }
+  function showSellerPanel(title, content) {
+    const modal = document.getElementById('modal');
+    const sheet = modal.querySelector('.sheet');
+    sheet.innerHTML = '<div class="handle"></div><div class="sheet-head"><div><h3>' +
+      title + '</h3></div><button class="close" type="button" aria-label="Close">×</button></div>' + content;
+    sheet.querySelector('.close').addEventListener('click', () => modal.classList.remove('open'));
+    modal.classList.add('open');
+  }
+  function showSellerMessage(listing) {
+    showSellerPanel('Message the seller',
+      '<p>Ask about <strong>' + escapeHtml(listing.title) + '</strong>.</p>' +
+      '<textarea id="sellerDemoMessage" rows="3" maxlength="240" placeholder="Write a message…" style="width:100%;resize:vertical;padding:11px;border:1px solid #dce5dd;border-radius:10px;font:inherit;font-size:12px"></textarea>' +
+      '<p class="listing-note">Demo only: this message is not sent to a real seller.</p>' +
+      '<button class="primary-btn" id="sendSellerDemoMessage" style="width:100%;height:44px">Send demo message</button>');
+    document.getElementById('sendSellerDemoMessage').addEventListener('click', () => {
+      const text = document.getElementById('sellerDemoMessage').value.trim();
+      if (!text) return;
+      document.getElementById('modal').classList.remove('open');
+      document.getElementById('toast').textContent = 'Demo message ready—nothing was sent';
+      document.getElementById('toast').classList.add('show');
+      setTimeout(() => document.getElementById('toast').classList.remove('show'), 2200);
+    });
+  }
+  function showSellerBooking(listing) {
+    showSellerPanel('Request a booking',
+      '<p>Request <strong>' + escapeHtml(listing.title) + '</strong> at its fixed price of <strong>₦' +
+      Number(listing.price).toLocaleString() + '</strong>.</p>' +
+      '<label class="listing-form">Preferred date<input id="sellerBookingDate" type="date" required /></label>' +
+      '<label class="listing-form">Preferred time<input id="sellerBookingTime" type="time" required /></label>' +
+      '<p class="listing-note">Seller hours: ' + escapeHtml(listing.availability) +
+      '. The seller reviews your request before payment. Preview only—nothing is sent yet.</p>' +
+      '<button class="primary-btn" id="sendSellerBooking" style="width:100%;height:44px">Send booking request</button>');
+    document.getElementById('sendSellerBooking').addEventListener('click', () => {
+      const date = document.getElementById('sellerBookingDate').value;
+      const time = document.getElementById('sellerBookingTime').value;
+      if (!date || !time) {
+        document.getElementById('toast').textContent = 'Choose a date and time first';
+        document.getElementById('toast').classList.add('show');
+        setTimeout(() => document.getElementById('toast').classList.remove('show'), 1900);
+        return;
+      }
+      showSellerPending(listing, date, time);
+    });
+  }
+  function showSellerPending(listing, date, time) {
+    showSellerPanel('Request sent',
+      '<p>Your request for <strong>' + escapeHtml(date) + ' at ' + escapeHtml(time) +
+      '</strong> is pending. The seller must accept or decline before payment.</p>' +
+      '<button class="primary-btn" id="acceptSellerRequest" style="width:100%;height:44px;margin-top:10px">Simulate seller accepting</button>' +
+      '<button class="outline-btn" id="declineSellerRequest" style="width:100%;height:40px;margin-top:8px">Simulate seller declining</button>');
+    document.getElementById('acceptSellerRequest').addEventListener('click', () => showSellerPayment(listing, date, time, false));
+    document.getElementById('declineSellerRequest').addEventListener('click', () => {
+      showSellerPanel('Request declined',
+        '<p>The seller declined this request. No payment was made.</p><button class="primary-btn" id="doneSellerBooking" style="width:100%;height:44px">Done</button>');
+      document.getElementById('doneSellerBooking').addEventListener('click', () => document.getElementById('modal').classList.remove('open'));
+    });
+  }
+  function showSellerPayment(listing, date, time, failed) {
+    showSellerPanel(failed ? 'Payment not completed' : 'Seller accepted',
+      '<p>' + (failed ? 'The booking is still awaiting payment. You can retry.' : 'The seller accepted your request. Pay the fixed price to confirm.') + '</p>' +
+      '<div class="step"><span class="step-icon">₦</span><div><strong>₦' + Number(listing.price).toLocaleString() +
+      ' fixed price</strong><small>Demo payment only—no real charge will be made.</small></div></div>' +
+      '<button class="primary-btn" id="paySellerDemo" style="width:100%;height:44px;margin-top:14px">' +
+      (failed ? 'Retry demo payment' : 'Pay now (demo)') + '</button>' +
+      (failed ? '' : '<button class="outline-btn" id="failSellerDemo" style="width:100%;margin-top:8px">Simulate failed payment</button>'));
+    document.getElementById('paySellerDemo').addEventListener('click', () => showSellerConfirmed(listing, date, time));
+    if (!failed) document.getElementById('failSellerDemo').addEventListener('click', () => showSellerPayment(listing, date, time, true));
+  }
+  function showSellerConfirmed(listing, date, time) {
+    showSellerPanel('Booking confirmed ✓',
+      '<p>Your demo payment succeeded. <strong>' + escapeHtml(listing.title) + '</strong> is booked for ' +
+      escapeHtml(date) + ' at ' + escapeHtml(time) + '.</p>' +
+      '<div class="step"><span class="step-icon">✓</span><div><strong>Status: CONFIRMED</strong><small>The real app will verify payment and save the booking on the backend.</small></div></div>' +
+      '<button class="primary-btn" id="doneSellerBooking" style="width:100%;height:44px;margin-top:14px">Done</button>');
+    document.getElementById('doneSellerBooking').addEventListener('click', () => document.getElementById('modal').classList.remove('open'));
+  }
+  function makeCard(listing) {
+    const article = document.createElement('article');
+    article.className = 'seller-listing-card';
+    const top = document.createElement('div');
+    top.style.cssText = 'display:flex;justify-content:space-between;gap:10px;align-items:flex-start';
+    const title = document.createElement('h3');
+    title.textContent = listing.title;
+    const price = document.createElement('strong');
+    price.textContent = '₦' + Number(listing.price).toLocaleString();
+    top.append(title, price);
+    const category = document.createElement('p');
+    category.textContent = listing.category + ' · Seller listing';
+    const description = document.createElement('p');
+    description.textContent = listing.description;
+    const meta = document.createElement('div');
+    meta.className = 'seller-listing-meta';
+    meta.textContent = 'Location: ' + listing.location + '  |  Hours: ' + listing.availability;
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
+    actions.style.marginTop = '12px';
+    const messageButton = document.createElement('button');
+    messageButton.className = 'outline-btn';
+    messageButton.textContent = 'Message seller';
+    messageButton.addEventListener('click', () => showSellerMessage(listing));
+    const bookingButton = document.createElement('button');
+    bookingButton.className = 'primary-btn';
+    bookingButton.textContent = 'Request booking';
+    bookingButton.addEventListener('click', () => showSellerBooking(listing));
+    actions.append(messageButton, bookingButton);
+    article.append(top, category, description, meta, actions);
+    return article;
+  }
+  function renderListings() {
+    page.querySelectorAll('.seller-listing-card').forEach((item) => item.remove());
+    getListings().forEach((listing) => results.prepend(makeCard(listing)));
+  }
+  window.vayroRenderListings = renderListings;
+
+  addButton.addEventListener('click', showForm);
+  document.getElementById('servicesPageSearch').addEventListener('input', (event) => {
+    const query = event.currentTarget.value.trim().toLowerCase();
+    page.querySelectorAll('.seller-listing-card').forEach((item) => {
+      item.style.display = item.textContent.toLowerCase().includes(query) ? '' : 'none';
+    });
+  });
+  renderListings();
+})();
+</script>
+<!-- VAYRO profile screen -->
+<style>
+  .profile-page { display:none; flex:1; overflow-y:auto; padding:18px; background:var(--paper); }
+  .profile-hero { background:var(--green); color:#fff; border-radius:20px; padding:18px; margin-bottom:16px; }
+  .profile-back { border:0; background:transparent; color:var(--lime); font-weight:800; padding:0 0 14px; }
+  .profile-identity { display:flex; align-items:center; gap:13px; }
+  .profile-avatar { width:58px; height:58px; border-radius:19px; background:var(--lime); color:var(--green); display:grid; place-items:center; font-size:20px; font-weight:900; }
+  .profile-identity h1 { font-size:21px; margin:0; }
+  .profile-identity p { font-size:11px; color:#d4e4dc; margin:5px 0 0; }
+  .profile-card { background:#fff; border:1px solid var(--line); border-radius:17px; padding:15px; margin:12px 0; }
+  .profile-card h2 { margin:0 0 7px; font-size:14px; }
+  .profile-card p { color:#71827d; font-size:11px; line-height:1.5; margin:5px 0 12px; }
+  .profile-action { width:100%; min-height:42px; margin-top:8px; }
+  .profile-count { font-weight:900; color:var(--green); }
+  .profile-form label { display:block; font-size:11px; font-weight:750; margin:12px 0 5px; }
+  .profile-form input,.profile-form select { display:block; width:100%; margin-top:5px; padding:10px; border:1px solid #dce5dd; border-radius:10px; background:#fff; color:var(--ink); font:inherit; font-size:12px; }
+</style>
+<script>
+(() => {
+  const phone = document.querySelector('.phone');
+  const header = document.querySelector('.top');
+  const home = document.querySelector('main');
+  const services = document.getElementById('servicesPage');
+  const nav = document.querySelector('.bottom-nav');
+  const modal = document.getElementById('modal');
+  const sheet = modal.querySelector('.sheet');
+  let profileData = { displayName: 'VAYRO Member', role: 'USER' };
+
+  const page = document.createElement('section');
+  page.id = 'profilePage';
+  page.className = 'profile-page';
+  page.innerHTML =
+    '<div class="profile-hero"><button class="profile-back" id="profileBack">← Back to home</button>' +
+    '<div class="profile-identity"><div class="profile-avatar" id="profileAvatar">V</div><div>' +
+    '<h1 id="profileName">VAYRO Member</h1><p id="profileRole">USER account</p></div></div></div>' +
+    '<div class="profile-card"><h2>Account profile</h2><p>Your display name and account type for this preview.</p>' +
+    '<button class="outline-btn profile-action" id="editProfile">Edit profile</button></div>' +
+    '<div class="profile-card"><h2>My bookings</h2><p>Open Bookings to see your service requests and their latest status.</p>' +
+    '<span class="profile-count">Service booking history is available in Bookings.</span></div>' +
+    '<div class="profile-card"><h2>My service listings</h2><p><span class="profile-count" id="listingCount">0</span> service listings saved in this preview.</p>' +
+    '<button class="outline-btn profile-action" id="viewMyServices">View service listings</button>' +
+    '<button class="primary-btn profile-action" id="listServiceFromProfile">+ List a service</button></div>' +
+    '<p class="listing-note">Preview only: profile details and listings are saved on this device. No sign-in or backend is connected.</p>';
+  phone.insertBefore(page, nav);
+
+  function safeLoadProfile() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('vayroProfile') || 'null');
+      if (saved && typeof saved.displayName === 'string' && typeof saved.role === 'string') profileData = saved;
+    } catch {}
+  }
+  function saveProfile(data) {
+    profileData = data;
+    try { localStorage.setItem('vayroProfile', JSON.stringify(data)); } catch {}
+    refreshProfile();
+  }
+  function initials(name) {
+    return name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase() || 'V';
+  }
+  function refreshProfile() {
+    document.getElementById('profileName').textContent = profileData.displayName;
+    document.getElementById('profileAvatar').textContent = initials(profileData.displayName);
+    document.getElementById('profileRole').textContent = profileData.role + ' account';
+    let count = 0;
+    try { count = JSON.parse(localStorage.getItem('vayroServiceListings') || '[]').length; } catch {}
+    document.getElementById('listingCount').textContent = String(count);
+  }
+  function openProfile() {
+    header.style.display = 'none';
+    home.style.display = 'none';
+    services.style.display = 'none';
+    const bookings = document.getElementById('bookingsPage');
+    if (bookings) bookings.style.display = 'none';
+    page.style.display = 'block';
+    document.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('active'));
+    document.querySelector('[data-nav="Profile"]').classList.add('active');
+    refreshProfile();
+    page.scrollTop = 0;
+  }
+  function showHome() {
+    page.style.display = 'none';
+    services.style.display = 'none';
+    const bookings = document.getElementById('bookingsPage');
+    if (bookings) bookings.style.display = 'none';
+    header.style.display = '';
+    home.style.display = '';
+    document.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('active'));
+    document.querySelector('[data-nav="Home"]').classList.add('active');
+  }
+  function openServices() {
+    header.style.display = 'none';
+    home.style.display = 'none';
+    page.style.display = 'none';
+    const bookings = document.getElementById('bookingsPage');
+    if (bookings) bookings.style.display = 'none';
+    services.style.display = 'block';
+    document.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('active'));
+    services.scrollTop = 0;
+  }
+  function closeProfileModal() { modal.classList.remove('open'); }
+
+  const oldProfileButton = document.querySelector('[data-nav="Profile"]');
+  const profileButton = oldProfileButton.cloneNode(true);
+  oldProfileButton.replaceWith(profileButton);
+  profileButton.addEventListener('click', openProfile);
+  document.querySelector('[data-nav="Home"]').addEventListener('click', showHome);
+  document.getElementById('profileBack').addEventListener('click', showHome);
+  document.getElementById('viewMyServices').addEventListener('click', openServices);
+  document.getElementById('listServiceFromProfile').addEventListener('click', () => {
+    openServices();
+    document.getElementById('addServiceBtn').click();
+  });
+  document.getElementById('editProfile').addEventListener('click', () => {
+    sheet.innerHTML =
+      '<div class="handle"></div><div class="sheet-head"><div><h3>Edit profile</h3></div>' +
+      '<button class="close" type="button" aria-label="Close">×</button></div>' +
+      '<form class="profile-form" id="profileForm">' +
+      '<label>Display name<input name="displayName" required maxlength="40" /></label>' +
+      '<label>Account type<select name="role"><option value="USER">User</option><option value="SELLER">Seller</option><option value="PROVIDER">Service provider</option><option value="ORGANIZER">Organizer</option></select></label>' +
+      '<p class="listing-note">Use a display name in this preview; you do not need to enter contact details.</p>' +
+      '<button class="primary-btn" type="submit" style="width:100%;height:44px">Save profile</button></form>';
+    sheet.querySelector('.close').addEventListener('click', closeProfileModal);
+    const form = document.getElementById('profileForm');
+    form.elements.displayName.value = profileData.displayName;
+    form.elements.role.value = profileData.role;
+    modal.classList.add('open');
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      saveProfile({
+        displayName: form.elements.displayName.value.trim() || 'VAYRO Member',
+        role: form.elements.role.value
+      });
+      closeProfileModal();
+    });
+  });
+  modal.addEventListener('click', (event) => {
+    if (event.target === modal) closeProfileModal();
+  });
+  safeLoadProfile();
+  refreshProfile();
+})();
+</script>
+<!-- VAYRO post-completion service payment flow -->
+<script>
+(() => {
+  const modal = document.getElementById('modal');
+  const sheet = modal.querySelector('.sheet');
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (character) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[character]);
+  }
+  function priceText(amount) { return '₦' + Number(amount).toLocaleString(); }
+  function showPanel(title, content) {
+    sheet.innerHTML = '<div class="handle"></div><div class="sheet-head"><div><h3>' +
+      title + '</h3></div><button class="close" type="button" aria-label="Close">×</button></div>' + content;
+    sheet.querySelector('.close').addEventListener('click', () => modal.classList.remove('open'));
+    modal.classList.add('open');
+  }
+  function toast(message) {
+    const item = document.getElementById('toast');
+    item.textContent = message;
+    item.classList.add('show');
+    clearTimeout(window.vayroFlowToastTimer);
+    window.vayroFlowToastTimer = setTimeout(() => item.classList.remove('show'), 2100);
+  }
+  function beginFlow(service) {
+    showPanel('Request a booking',
+      '<p><strong>' + escapeHtml(service.title) + '</strong> · Fixed price ' + priceText(service.price) + '</p>' +
+      '<p>Payment is due only after the work is complete and you confirm it.</p>' +
+      '<label class="listing-form">Preferred date<input id="flowDate" type="date" required /></label>' +
+      '<label class="listing-form">Preferred time<input id="flowTime" type="time" required /></label>' +
+      '<p class="listing-note">Seller availability: ' + escapeHtml(service.availability || 'Ask the seller to confirm a time') + '</p>' +
+      '<button class="primary-btn" id="flowRequest" style="width:100%;height:44px">Send booking request</button>');
+    document.getElementById('flowRequest').addEventListener('click', () => {
+      const date = document.getElementById('flowDate').value;
+      const time = document.getElementById('flowTime').value;
+      if (!date || !time) { toast('Choose a date and time first'); return; }
+      showPending(service, date, time);
+    });
+  }
+  function showPending(service, date, time) {
+    showPanel('Request sent',
+      '<p>Your request for <strong>' + escapeHtml(date) + ' at ' + escapeHtml(time) +
+      '</strong> is pending. No payment has been taken.</p>' +
+      '<button class="primary-btn" id="flowAccept" style="width:100%;height:44px;margin-top:8px">Simulate seller accepting</button>' +
+      '<button class="outline-btn" id="flowDecline" style="width:100%;height:40px;margin-top:8px">Simulate seller declining</button>' +
+      '<button class="text-button" id="flowCancel" style="display:block;margin:10px auto 0">Cancel my request</button>');
+    document.getElementById('flowAccept').addEventListener('click', () => showAccepted(service, date, time));
+    document.getElementById('flowDecline').addEventListener('click', () => showNoPayment('Request declined', 'The seller declined. No payment was taken.'));
+    document.getElementById('flowCancel').addEventListener('click', () => showNoPayment('Request cancelled', 'You cancelled before the provider was on the way. No payment was taken.'));
+  }
+  function showNoPayment(title, message) {
+    showPanel(title, '<p>' + message + '</p><button class="primary-btn" id="flowDone" style="width:100%;height:44px">Done</button>');
+    document.getElementById('flowDone').addEventListener('click', () => modal.classList.remove('open'));
+  }
+  function showAccepted(service, date, time) {
+    showPanel('Booking confirmed',
+      '<p>The seller accepted <strong>' + escapeHtml(date) + ' at ' + escapeHtml(time) +
+      '</strong>. Your appointment is confirmed. <strong>No payment is due yet.</strong></p>' +
+      '<button class="primary-btn" id="flowStart" style="width:100%;height:44px;margin-top:10px">Simulate provider on the way / starting</button>' +
+      '<button class="text-button" id="flowCancel" style="display:block;margin:10px auto 0">Cancel booking</button>');
+    document.getElementById('flowStart').addEventListener('click', () => showInProgress(service, date, time));
+    document.getElementById('flowCancel').addEventListener('click', () => showNoPayment('Booking cancelled', 'You cancelled before the provider started or was on the way. No payment was taken.'));
+  }
+  function showInProgress(service, date, time) {
+    showPanel('Service in progress',
+      '<p>The provider has started the appointment for <strong>' + escapeHtml(date) + ' at ' + escapeHtml(time) +
+      '</strong>. Cancellation is no longer available.</p>' +
+      '<button class="primary-btn" id="flowComplete" style="width:100%;height:44px;margin-top:10px">Simulate seller marking work complete</button>');
+    document.getElementById('flowComplete').addEventListener('click', () => showCustomerConfirm(service, date, time));
+  }
+  function showCustomerConfirm(service, date, time) {
+    showPanel('Seller marked the work complete',
+      '<p>Review the work. Confirm only when the service is complete. The next step will be payment.</p>' +
+      '<div class="step"><span class="step-icon">✓</span><div><strong>' + escapeHtml(service.title) + '</strong><small>' +
+      escapeHtml(date) + ' at ' + escapeHtml(time) + '</small></div></div>' +
+      '<button class="primary-btn" id="flowConfirmComplete" style="width:100%;height:44px;margin-top:14px">Confirm work is complete</button>');
+    document.getElementById('flowConfirmComplete').addEventListener('click', () => showPayment(service, date, time, false));
+  }
+  function showPayment(service, date, time, failed) {
+    showPanel(failed ? 'Payment not completed' : 'Pay through VAYRO',
+      '<p>' + (failed ? 'Your service is complete, but payment did not go through. Retry when ready.' : 'Work is complete and you confirmed it. Pay the listed fixed price now.') + '</p>' +
+      '<div class="step"><span class="step-icon">₦</span><div><strong>' + priceText(service.price) + '</strong><small>Pay securely through VAYRO. No cash or Pay on Delivery for Services.</small></div></div>' +
+      '<button class="primary-btn" id="flowCard" style="width:100%;height:44px;margin-top:12px">' + (failed ? 'Retry by card (demo)' : 'Pay by card (demo)') + '</button>' +
+      '<button class="outline-btn" id="flowBank" style="width:100%;height:42px;margin-top:8px">' + (failed ? 'Retry by bank transfer (demo)' : 'Pay by bank transfer (demo)') + '</button>' +
+      (failed ? '' : '<button class="text-button" id="flowFail" style="display:block;margin:9px auto 0">Simulate failed payment</button>'));
+    document.getElementById('flowCard').addEventListener('click', () => showPaid(service, date, time, 'Card'));
+    document.getElementById('flowBank').addEventListener('click', () => showPaid(service, date, time, 'Bank transfer'));
+    if (!failed) document.getElementById('flowFail').addEventListener('click', () => showPayment(service, date, time, true));
+  }
+  function showPaid(service, date, time, method) {
+    showPanel('Payment successful',
+      '<p>' + priceText(service.price) + ' was paid through VAYRO by ' + method + ' in this demo.</p>' +
+      '<div class="step"><span class="step-icon">✓</span><div><strong>Booking complete</strong><small>' +
+      escapeHtml(service.title) + ' · ' + escapeHtml(date) + ' at ' + escapeHtml(time) + '</small></div></div>' +
+      '<button class="primary-btn" id="flowReview" style="width:100%;height:44px;margin-top:14px">Rate this service</button>');
+    document.getElementById('flowReview').addEventListener('click', () => showReview(service));
+  }
+  function showReview(service) {
+    showPanel('Rate your service',
+      '<p>Leave a 1–5 star rating. A written comment is optional.</p>' +
+      '<label class="listing-form">Stars<select id="flowStars"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select></label>' +
+      '<label class="listing-form">Comment (optional)<textarea id="flowComment" rows="3" maxlength="300" placeholder="Share a short review"></textarea></label>' +
+      '<button class="primary-btn" id="flowSubmitReview" style="width:100%;height:44px">Submit review (demo)</button>');
+    document.getElementById('flowSubmitReview').addEventListener('click', () => {
+      showPanel('Thanks for your review', '<p>Your review for ' + escapeHtml(service.title) + ' was added in this demo only.</p><button class="primary-btn" id="flowFinish" style="width:100%;height:44px">Done</button>');
+      document.getElementById('flowFinish').addEventListener('click', () => modal.classList.remove('open'));
+    });
+  }
+
+  const staticButton = document.getElementById('requestBtn');
+  if (staticButton) {
+    const cleanButton = staticButton.cloneNode(true);
+    staticButton.replaceWith(cleanButton);
+    cleanButton.addEventListener('click', () => {
+      const card = cleanButton.closest('.service-card');
+      const rawPrice = card.querySelector('.price').textContent.replace(/\D/g, '');
+      beginFlow({
+        title: card.querySelector('.service-title').textContent,
+        price: Number(rawPrice) || 18000,
+        availability: 'Please choose a preferred time; the seller confirms availability.'
+      });
+    });
+  }
+  const results = document.getElementById('servicesPageResults');
+  results.addEventListener('click', (event) => {
+    const button = event.target.closest('.seller-listing-card button');
+    if (!button || button.textContent.trim() !== 'Request booking') return;
+    event.preventDefault();
+    event.stopPropagation();
+    const card = button.closest('.seller-listing-card');
+    const price = card.querySelector('strong').textContent.replace(/\D/g, '');
+    const meta = card.querySelector('.seller-listing-meta').textContent;
+    beginFlow({
+      title: card.querySelector('h3').textContent,
+      price: Number(price),
+      availability: meta
+    });
+  }, true);
+})();
+</script>
+<!-- VAYRO bookings page -->
+<style>
+  .bookings-page { display:none; flex:1; overflow-y:auto; padding:18px; background:var(--paper); }
+  .bookings-head { background:var(--green); color:#fff; border-radius:19px; padding:18px; margin-bottom:17px; }
+  .bookings-head h1 { margin:0; font-size:23px; }
+  .bookings-head p { color:#d4e4dc; font-size:11px; line-height:1.45; margin:7px 0 0; }
+  .booking-filters { display:flex; gap:7px; overflow-x:auto; margin:0 0 14px; }
+  .booking-filter { flex:0 0 auto; border:1px solid #dce5dd; border-radius:18px; padding:8px 12px; background:#fff; color:#587067; font-size:10px; font-weight:800; }
+  .booking-filter.active { background:var(--green); border-color:var(--green); color:#fff; }
+  .booking-item { border:1px solid var(--line); background:#fff; border-radius:17px; padding:14px; margin:11px 0; box-shadow:0 5px 18px #193c300d; }
+  .booking-item-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .booking-item h2 { margin:0; font-size:14px; }
+  .booking-price { white-space:nowrap; color:var(--green); font-size:13px; font-weight:900; }
+  .booking-meta { color:#71827d; font-size:10px; line-height:1.55; margin-top:8px; }
+  .booking-status { display:inline-flex; margin-top:10px; border-radius:15px; padding:6px 9px; background:#edf3ed; color:#3f6c51; font-size:9px; font-weight:850; }
+  .booking-empty { background:#fff; border:1px dashed #cbd8ce; border-radius:17px; padding:20px 15px; text-align:center; color:#71827d; font-size:12px; line-height:1.5; }
+  .booking-empty strong { display:block; color:var(--ink); font-size:14px; margin-bottom:5px; }
+  .booking-browse { margin-top:14px; width:100%; height:42px; }
+</style>
+<script>
+(() => {
+  const phone = document.querySelector('.phone');
+  const header = document.querySelector('.top');
+  const home = document.querySelector('main');
+  const services = document.getElementById('servicesPage');
+  const profile = document.getElementById('profilePage');
+  const nav = document.querySelector('.bottom-nav');
+  const storageKey = 'vayroBookings';
+  let volatileBookings = [];
+  let selectedFilter = 'All';
+
+  const page = document.createElement('section');
+  page.id = 'bookingsPage';
+  page.className = 'bookings-page';
+  page.innerHTML =
+    '<div class="bookings-head"><h1>My bookings</h1><p>All your service booking requests and their latest status will be found here.</p></div>' +
+    '<div class="booking-filters" role="tablist" aria-label="Filter bookings"></div>' +
+    '<div id="bookingList"></div>' +
+    '<div class="booking-empty" id="bookingEmpty" style="display:none"><strong>No bookings here yet</strong><span>Your service requests will appear here after you book.</span>' +
+    '<button type="button" class="primary-btn booking-browse" id="bookingBrowse">Browse services</button></div>';
+  phone.insertBefore(page, nav);
+
+  const filters = ['All', 'Upcoming', 'Completed', 'Cancelled'];
+  const filtersNode = page.querySelector('.booking-filters');
+  filters.forEach((name) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'booking-filter' + (name === selectedFilter ? ' active' : '');
+    button.textContent = name;
+    button.addEventListener('click', () => {
+      selectedFilter = name;
+      filtersNode.querySelectorAll('.booking-filter').forEach((item) => item.classList.toggle('active', item.textContent === name));
+      renderBookings();
+    });
+    filtersNode.appendChild(button);
+  });
+
+  function loadBookings() {
+    try { return JSON.parse(localStorage.getItem(storageKey) || '[]'); }
+    catch { return volatileBookings.slice(); }
+  }
+  function saveBookings(items) {
+    volatileBookings = items;
+    try { localStorage.setItem(storageKey, JSON.stringify(items)); } catch {}
+    renderBookings();
+    window.vayroSyncBookings?.(items);
+  }
+
+  function statusLabel(status) {
+    const labels = {
+      PENDING: 'Pending seller response',
+      CONFIRMED: 'Confirmed · not paid yet',
+      IN_PROGRESS: 'Provider on the way / working',
+      AWAITING_CUSTOMER_CONFIRMATION: 'Awaiting your completion confirmation',
+      AWAITING_PAYMENT: 'Work confirmed · awaiting payment',
+      PAYMENT_FAILED: 'Payment failed · retry available',
+      PAID: 'Completed and paid',
+      CANCELLED: 'Cancelled',
+      DECLINED: 'Declined by seller'
+    };
+    return labels[status] || status;
+  }
+  function belongsToFilter(item) {
+    if (selectedFilter === 'Upcoming') return ['PENDING','CONFIRMED','IN_PROGRESS','AWAITING_CUSTOMER_CONFIRMATION'].includes(item.status);
+    if (selectedFilter === 'Completed') return ['AWAITING_PAYMENT','PAYMENT_FAILED','PAID'].includes(item.status);
+    if (selectedFilter === 'Cancelled') return ['CANCELLED','DECLINED'].includes(item.status);
+    return true;
+  }
+  function renderBookings() {
+    const list = document.getElementById('bookingList');
+    const empty = document.getElementById('bookingEmpty');
+    if (!list || !empty) return;
+    list.replaceChildren();
+    const bookings = loadBookings().filter(belongsToFilter).sort((a, b) => b.createdAt - a.createdAt);
+
+    empty.style.display = bookings.length ? 'none' : 'block';
+    bookings.forEach((booking) => {
+      const card = document.createElement('article');
+      card.className = 'booking-item';
+      const top = document.createElement('div');
+      top.className = 'booking-item-top';
+      const title = document.createElement('h2');
+      title.textContent = booking.title;
+      const price = document.createElement('span');
+      price.className = 'booking-price';
+      price.textContent = '₦' + Number(booking.price).toLocaleString();
+      top.append(title, price);
+      const meta = document.createElement('div');
+      meta.className = 'booking-meta';
+      meta.textContent = (booking.provider || 'Service seller') + ' · ' + booking.date + ' at ' + booking.time +
+        (booking.paymentMethod ? ' · Paid by ' + booking.paymentMethod : ' · No payment taken yet');
+      const status = document.createElement('span');
+      status.className = 'booking-status';
+      status.textContent = statusLabel(booking.status);
+      card.append(top, meta, status);
+      if (booking.reviewed) {
+        const review = document.createElement('div');
+        review.className = 'booking-meta';
+        review.textContent = 'Your rating: ' + booking.rating + ' stars' + (booking.comment ? ' · ' + booking.comment : '');
+        card.appendChild(review);
+      }
+      list.appendChild(card);
+    });
+  }
+  window.vayroRenderBookings = renderBookings;
+
+  function showBookings() {
+    header.style.display = 'none';
+    home.style.display = 'none';
+    services.style.display = 'none';
+    if (profile) profile.style.display = 'none';
+    page.style.display = 'block';
+    document.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('active'));
+    document.querySelector('[data-nav="Bookings"]').classList.add('active');
+    page.scrollTop = 0;
+    renderBookings();
+  }
+  function showHomeFromBookings() {
+    page.style.display = 'none';
+  }
+  function showServicesFromBookings() {
+    page.style.display = 'none';
+    header.style.display = 'none';
+    home.style.display = 'none';
+    if (profile) profile.style.display = 'none';
+    services.style.display = 'block';
+    services.scrollTop = 0;
+    document.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('active'));
+  }
+  const oldBookingsButton = document.querySelector('[data-nav="Bookings"]');
+  const bookingsButton = oldBookingsButton.cloneNode(true);
+  oldBookingsButton.replaceWith(bookingsButton);
+  bookingsButton.addEventListener('click', showBookings);
+  document.querySelector('[data-nav="Home"]').addEventListener('click', showHomeFromBookings);
+  document.getElementById('bookingBrowse').addEventListener('click', showServicesFromBookings);
+  const profileBookings = document.querySelectorAll('#profilePage .profile-card')[1];
+  if (profileBookings) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'outline-btn profile-action';
+    button.textContent = 'Open bookings';
+    button.addEventListener('click', showBookings);
+    profileBookings.appendChild(button);
+  }
+
+  function currentBooking() {
+    const items = loadBookings();
+    return items.find((item) => item.id === window.vayroCurrentBookingId);
+  }
+  function updateCurrentBooking(changes) {
+    if (!window.vayroCurrentBookingId) return;
+    const items = loadBookings();
+    const index = items.findIndex((item) => item.id === window.vayroCurrentBookingId);
+    if (index < 0) return;
+    items[index] = Object.assign({}, items[index], changes, { updatedAt: Date.now() });
+    saveBookings(items);
+  }
+
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.id === 'requestBtn') {
+      const card = button.closest('.service-card');
+      if (!card) return;
+      const amount = card.querySelector('.price').textContent.replace(/\D/g, '');
+      window.vayroSelectedService = {
+        title: card.querySelector('.service-title').textContent,
+        price: Number(amount) || 18000,
+        provider: card.querySelector('.provider span:nth-child(2)')?.textContent || 'Service provider',
+        availability: 'Please choose a preferred date and time.'
+      };
+    } else if (button.textContent.trim() === 'Request booking' && button.closest('.seller-listing-card')) {
+      const card = button.closest('.seller-listing-card');
+      const amount = card.querySelector('strong').textContent.replace(/\D/g, '');
+      window.vayroSelectedService = {
+        title: card.querySelector('h3').textContent,
+        price: Number(amount),
+        provider: 'Service seller',
+        availability: card.querySelector('.seller-listing-meta').textContent
+      };
+    }
+
+    if (button.id === 'flowRequest') {
+      const dateInput = document.getElementById('flowDate');
+      const timeInput = document.getElementById('flowTime');
+      const service = window.vayroSelectedService;
+      if (!dateInput?.value || !timeInput?.value || !service) return;
+      const items = loadBookings();
+      const booking = {
+        id: Date.now() + Math.random(),
+        createdAt: Date.now(),
+        title: service.title,
+        provider: service.provider,
+        price: Number(service.price),
+        date: dateInput.value,
+        time: timeInput.value,
+        availability: service.availability,
+        status: 'PENDING',
+        paymentMethod: '',
+        reviewed: false
+      };
+      items.unshift(booking);
+      window.vayroCurrentBookingId = booking.id;
+      saveBookings(items);
+    } else if (button.id === 'flowAccept') updateCurrentBooking({ status: 'CONFIRMED' });
+    else if (button.id === 'flowDecline') updateCurrentBooking({ status: 'DECLINED' });
+    else if (button.id === 'flowCancel') updateCurrentBooking({ status: 'CANCELLED' });
+    else if (button.id === 'flowStart') updateCurrentBooking({ status: 'IN_PROGRESS' });
+    else if (button.id === 'flowComplete') updateCurrentBooking({ status: 'AWAITING_CUSTOMER_CONFIRMATION' });
+    else if (button.id === 'flowConfirmComplete') updateCurrentBooking({ status: 'AWAITING_PAYMENT' });
+    else if (button.id === 'flowCard') updateCurrentBooking({ status: 'PAID', paymentMethod: 'Card' });
+    else if (button.id === 'flowBank') updateCurrentBooking({ status: 'PAID', paymentMethod: 'Bank transfer' });
+    else if (button.id === 'flowFail') updateCurrentBooking({ status: 'PAYMENT_FAILED' });
+    else if (button.id === 'flowSubmitReview') {
+      updateCurrentBooking({
+        reviewed: true,
+        rating: document.getElementById('flowStars')?.value || '5',
+        comment: document.getElementById('flowComment')?.value.trim() || ''
+      });
+    }
+  }, true);
+
+  renderBookings();
+})();
+</script>
+<!-- VAYRO Events discovery preview -->
+<style>
+  .events-page { display:none; flex:1; overflow-y:auto; padding:18px; background:var(--paper); }
+  .events-hero { background:var(--green); color:#fff; border-radius:19px; padding:18px; margin-bottom:17px; }
+  .events-hero span { color:var(--lime); font-size:9px; font-weight:900; letter-spacing:1px; }
+  .events-hero h1 { margin:7px 0 5px; font-size:22px; }
+  .events-hero p { color:#d4e4dc; font-size:11px; line-height:1.5; margin:0; }
+  .event-category-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-bottom:16px; }
+  .event-category { min-height:82px; border:1px solid var(--line); border-radius:15px; padding:12px; background:#fff; color:var(--ink); text-align:left; }
+  .event-category strong { display:block; font-size:12px; margin-bottom:5px; }
+  .event-category span { color:#71827d; font-size:10px; line-height:1.4; }
+  .event-category.active { border:2px solid #77a98d; background:#f0f6ef; }
+  .events-results { background:#fff; border:1px solid var(--line); border-radius:17px; padding:15px; }
+  .events-results h2 { margin:0; font-size:15px; }
+  .events-results p { color:#71827d; font-size:11px; line-height:1.5; }
+  .events-empty { border:1px dashed #cbd8ce; border-radius:13px; padding:17px 12px; color:#71827d; font-size:11px; line-height:1.5; text-align:center; }
+  .events-empty strong { display:block; color:var(--ink); margin-bottom:4px; font-size:13px; }
+  .events-partner-note { margin-top:12px; border-radius:12px; padding:11px; background:#f0f6ef; color:#416653; font-size:10px; line-height:1.5; }
+  .events-home { width:100%; min-height:42px; margin-top:14px; }
+</style>
+<script>
+(() => {
+  const phone = document.querySelector('.phone');
+  const header = document.querySelector('.top');
+  const home = document.querySelector('main');
+  const services = document.getElementById('servicesPage');
+  const profile = document.getElementById('profilePage');
+  const bookings = document.getElementById('bookingsPage');
+  const nav = document.querySelector('.bottom-nav');
+  const page = document.createElement('section');
+  page.id = 'eventsPage';
+  page.className = 'events-page';
+  page.innerHTML =
+    '<div class="events-hero"><span>VAYRO EVENTS</span><h1>Find something to go to</h1><p>Explore concerts, main events, special matches, and Christmas-related events.</p></div>' +
+    '<div class="event-category-grid" aria-label="Event categories">' +
+    '<button class="event-category active" type="button" data-event="Concerts"><strong>Concerts</strong><span>Live music and performances</span></button>' +
+    '<button class="event-category" type="button" data-event="Main Events"><strong>Main Events</strong><span>Major and featured events</span></button>' +
+    '<button class="event-category" type="button" data-event="Special Matches"><strong>Special Matches</strong><span>Matches and ticket options</span></button>' +
+    '<button class="event-category" type="button" data-event="Christmas Events"><strong>Christmas Events</strong><span>Seasonal shows and gatherings</span></button></div>' +
+    '<section class="events-results"><h2 id="eventResultsTitle">Concerts</h2><p id="eventResultsCopy">Browse concerts and live performances listed by event organizers.</p>' +
+    '<div class="events-empty"><strong>No events posted yet</strong><span>Event listings will appear here when organizers publish them.</span></div>' +
+    '<div class="events-partner-note" id="eventPartnerNote" style="display:none">Special Match ticket booking is planned through VAYRO’s event-booking partners. Partner booking is not connected in this preview.</div></section>' +
+    '<button class="outline-btn events-home" type="button" id="eventsHome">Back to Home</button>';
+  phone.insertBefore(page, nav);
+
+  const eventCopy = {
+    'Concerts': 'Browse concerts and live performances listed by event organizers.',
+    'Main Events': 'Discover major and featured events posted on VAYRO.',
+    'Special Matches': 'Find special matches and check ticket options through event-booking partners.',
+    'Christmas Events': 'Explore Christmas shows, gatherings, and other seasonal events.'
+  };
+  function openEvents() {
+    header.style.display = 'none';
+    home.style.display = 'none';
+    if (services) services.style.display = 'none';
+    if (profile) profile.style.display = 'none';
+    if (bookings) bookings.style.display = 'none';
+    page.style.display = 'block';
+    document.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('active'));
+    page.scrollTop = 0;
+  }
+  const oldEventsTile = document.querySelector('[data-label="Events"]');
+  const eventsTile = oldEventsTile.cloneNode(true);
+  oldEventsTile.replaceWith(eventsTile);
+  eventsTile.addEventListener('click', openEvents);
+
+  page.querySelectorAll('[data-event]').forEach((button) => {
+    button.addEventListener('click', () => {
+      page.querySelectorAll('[data-event]').forEach((item) => item.classList.toggle('active', item === button));
+      document.getElementById('eventResultsTitle').textContent = button.dataset.event;
+      document.getElementById('eventResultsCopy').textContent = eventCopy[button.dataset.event];
+      document.getElementById('eventPartnerNote').style.display = button.dataset.event === 'Special Matches' ? 'block' : 'none';
+    });
+  });
+  nav.querySelectorAll('.nav-item').forEach((button) => button.addEventListener('click', () => {
+    page.style.display = 'none';
+  }, true));
+  document.getElementById('eventsHome').addEventListener('click', () => {
+    page.style.display = 'none';
+    header.style.display = '';
+    home.style.display = '';
+    document.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('active'));
+    document.querySelector('[data-nav="Home"]').classList.add('active');
+  });
+})();
+</script>
+<!-- VAYRO API connection -->
+<style>
+  .events-create-toggle { width:100%; min-height:42px; margin:0 0 12px; }
+  .events-create-form { display:none; background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:14px; }
+  .events-create-form h2 { margin:0 0 10px; font-size:14px; }
+  .events-create-form label { display:block; margin:9px 0; font-size:10px; font-weight:800; }
+  .events-create-form input,.events-create-form select,.events-create-form textarea { display:block; width:100%; margin-top:5px; padding:10px; border:1px solid #dce5dd; border-radius:10px; background:#fff; color:var(--ink); font:inherit; font-size:11px; }
+  .events-create-form textarea { resize:vertical; }
+  .events-event-card { border:1px solid var(--line); border-radius:14px; padding:12px; margin:10px 0; background:#fff; }
+  .events-event-card h3 { margin:0; font-size:13px; }
+  .events-event-card p,.events-event-card small { color:#71827d; font-size:10px; line-height:1.5; }
+  .events-event-card .partner-link { display:inline-flex; margin-top:8px; min-height:34px; align-items:center; padding:0 11px; text-decoration:none; }
+  .vayro-api-message { color:#71827d; font-size:10px; line-height:1.45; }
+</style>
+<script>
+(() => {
+  const servicesKey = 'vayroServiceListings';
+  const bookingsKey = 'vayroBookings';
+
+  let backendOnline = false;
+  let serviceIds = new Set();
+  let bookingIds = new Set();
+  let events = [];
+  let serviceQueue = Promise.resolve();
+  let bookingQueue = Promise.resolve();
+
+  function localArray(key) {
+    try { const value = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(value) ? value : []; }
+    catch { return []; }
+  }
+  function writeLocal(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+  }
+  function profile() {
+    try { return JSON.parse(localStorage.getItem('vayroProfile') || '{}'); }
+    catch { return {}; }
+  }
+  function setBackendStatus(online) {
+    backendOnline = online;
+  }
+  async function api(path, options = {}) {
+    const headers = Object.assign({}, options.headers || {});
+    if (options.body) headers['Content-Type'] = 'application/json';
+    const response = await fetch(path, Object.assign({}, options, { headers, cache: 'no-store' }));
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || data.message || 'Could not reach the VAYRO API.');
+    return data;
+  }
+
+  async function syncServicesFromDatabase() {
+    const remote = await api('/api/services');
+    const known = new Set(remote.map((item) => String(item.id)));
+    const local = localArray(servicesKey);
+    for (const item of local) {
+      if (known.has(String(item.id))) continue;
+      const saved = await api('/api/services', { method: 'POST', body: JSON.stringify(Object.assign({}, item, { sellerName: item.sellerName || profile().displayName || 'VAYRO seller' })) });
+      remote.unshift(saved);
+      known.add(String(saved.id));
+    }
+    serviceIds = known;
+    writeLocal(servicesKey, remote);
+    window.vayroRenderListings?.();
+  }
+
+  const validStatusPath = {
+    PENDING: [], CONFIRMED: ['CONFIRMED'], DECLINED: ['DECLINED'], CANCELLED: ['CANCELLED'],
+    IN_PROGRESS: ['CONFIRMED','IN_PROGRESS'],
+    AWAITING_CUSTOMER_CONFIRMATION: ['CONFIRMED','IN_PROGRESS','AWAITING_CUSTOMER_CONFIRMATION'],
+    AWAITING_PAYMENT: ['CONFIRMED','IN_PROGRESS','AWAITING_CUSTOMER_CONFIRMATION','AWAITING_PAYMENT'],
+    PAYMENT_FAILED: ['CONFIRMED','IN_PROGRESS','AWAITING_CUSTOMER_CONFIRMATION','AWAITING_PAYMENT','PAYMENT_FAILED'],
+    PAID: ['CONFIRMED','IN_PROGRESS','AWAITING_CUSTOMER_CONFIRMATION','AWAITING_PAYMENT','PAID']
+  };
+  async function sendBookingState(booking, known) {
+    const id = String(booking.id);
+    if (!known.has(id)) {
+      const created = await api('/api/bookings', { method: 'POST', body: JSON.stringify(Object.assign({}, booking, { id })) });
+      known.add(String(created.id));
+    }
+    for (const status of (validStatusPath[booking.status] || [])) {
+      await api('/api/bookings/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ status }) });
+    }
+    if (booking.paymentMethod || booking.reviewed || booking.rating || booking.comment) {
+      await api('/api/bookings/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({
+        paymentMethod: booking.paymentMethod || '', reviewed: Boolean(booking.reviewed),
+        rating: booking.rating || null, comment: booking.comment || ''
+      }) });
+    }
+  }
+  async function syncBookingsFromDatabase() {
+    const remote = await api('/api/bookings');
+    const known = new Set(remote.map((item) => String(item.id)));
+    for (const item of localArray(bookingsKey)) {
+      if (known.has(String(item.id))) continue;
+      await sendBookingState(item, known);
+    }
+    const saved = await api('/api/bookings');
+    bookingIds = new Set(saved.map((item) => String(item.id)));
+    writeLocal(bookingsKey, saved);
+    window.vayroRenderBookings?.();
+  }
+  window.vayroSyncBookings = (items) => {
+    const snapshot = JSON.parse(JSON.stringify(items || []));
+    bookingQueue = bookingQueue.then(async () => {
+      await backendStart;
+      if (!backendOnline) return;
+      const known = bookingIds;
+      for (const item of snapshot) await sendBookingState(item, known);
+    }).catch((error) => setBackendStatus(false, error.message));
+  };
+
+  const eventPage = document.getElementById('eventsPage');
+  const eventResults = eventPage?.querySelector('.events-results');
+  let eventCards = null;
+  if (eventResults) {
+    const empty = eventResults.querySelector('.events-empty');
+    eventCards = document.createElement('div');
+    eventCards.id = 'vayroEventCards';
+    eventResults.insertBefore(eventCards, empty);
+    if (empty) {
+      empty.querySelector('strong').textContent = 'No events in this category yet';
+      empty.querySelector('span').textContent = 'Published event listings will appear here.';
+    }
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'primary-btn events-create-toggle';
+    toggle.textContent = '+ List an event';
+    const form = document.createElement('form');
+    form.id = 'vayroEventForm';
+    form.className = 'events-create-form';
+    form.innerHTML =
+      '<h2>Organizer event listing</h2>' +
+      '<label>Event name<input name="title" required maxlength="150" /></label>' +
+      '<label>Category<select name="category" required><option>Concerts</option><option>Main Events</option><option>Special Matches</option><option>Christmas Events</option></select></label>' +
+      '<label>Details<textarea name="description" rows="3" required maxlength="2000"></textarea></label>' +
+      '<label>Venue<input name="venue" required maxlength="180" /></label>' +
+      '<label>Location<input name="location" required maxlength="160" /></label>' +
+      '<label>Date<input name="date" type="date" required /></label>' +
+      '<label>Time<input name="time" type="time" required /></label>' +
+      '<label>Ticket price (optional)<input name="price" type="number" min="1" step="1" /></label>' +
+      '<label>Partner ticket link (optional)<input name="bookingUrl" type="url" placeholder="https://…" /></label>' +
+      '<p class="vayro-api-message" id="vayroEventFormMessage">Special Match booking links are provided by event-booking partners.</p>' +
+      '<button class="primary-btn" type="submit" style="width:100%;height:42px">Publish event</button>';
+    eventPage.querySelector('.events-hero').after(toggle, form);
+
+    function renderEvents() {
+      if (!eventCards) return;
+      const category = eventPage.querySelector('[data-event].active')?.dataset.event;
+      const visible = events.filter((item) => !category || item.category === category);
+      eventCards.replaceChildren();
+      visible.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = 'events-event-card';
+        const heading = document.createElement('h3');
+        heading.textContent = item.title;
+        const categoryLabel = document.createElement('small');
+        categoryLabel.textContent = item.category;
+        const details = document.createElement('p');
+        details.textContent = item.description;
+        const whenWhere = document.createElement('p');
+        whenWhere.textContent = item.venue + ' · ' + item.location + ' · ' + item.date + ' at ' + item.time;
+        card.append(heading, categoryLabel, details, whenWhere);
+        if (item.price) {
+          const price = document.createElement('strong');
+          price.textContent = '₦' + Number(item.price).toLocaleString();
+          card.appendChild(price);
+        }
+        if (item.bookingUrl) {
+          const link = document.createElement('a');
+          link.className = 'primary-btn partner-link';
+          link.href = item.bookingUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Ticket options with partner';
+          card.appendChild(link);
+        }
+        eventCards.appendChild(card);
+      });
+      const empty = eventResults.querySelector('.events-empty');
+      if (empty) empty.style.display = visible.length ? 'none' : 'block';
+    }
+    async function loadEvents() {
+      events = await api('/api/events');
+      renderEvents();
+    }
+    eventPage.querySelectorAll('[data-event]').forEach((button) => button.addEventListener('click', renderEvents));
+    toggle.addEventListener('click', () => {
+      const current = profile();
+      const message = document.getElementById('vayroEventFormMessage');
+      if (current.role !== 'ORGANIZER') {
+        message.textContent = 'Set your account type to Organizer in Profile before publishing an event.';
+        form.style.display = 'block';
+        return;
+      }
+      form.style.display = form.style.display === 'block' ? 'none' : 'block';
+    });
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const message = document.getElementById('vayroEventFormMessage');
+      try {
+        await backendStart;
+        if (!backendOnline) throw new Error('Connect MySQL before publishing an event.');
+        const data = Object.fromEntries(new FormData(form).entries());
+        data.organizer = profile().displayName || 'VAYRO organizer';
+        const created = await api('/api/events', { method: 'POST', body: JSON.stringify(data) });
+        events.unshift(created);
+        form.reset();
+        form.style.display = 'none';
+        renderEvents();
+        message.textContent = 'Your event is saved in the VAYRO database.';
+      } catch (error) { message.textContent = error.message; }
+    });
+    const eventTile = document.querySelector('[data-label="Events"]');
+    eventTile?.addEventListener('click', () => { loadEvents().catch((error) => setBackendStatus(false, error.message)); });
+  }
+
+  document.addEventListener('submit', (event) => {
+    if (event.target?.id !== 'sellerServiceForm') return;
+    setTimeout(() => {
+      serviceQueue = serviceQueue.then(async () => {
+        await backendStart;
+        if (backendOnline) await syncServicesFromDatabase();
+      }).catch((error) => setBackendStatus(false, error.message));
+    }, 0);
+  });
+
+  const backendStart = (async () => {
+    try {
+      await api('/api/health');
+      setBackendStatus(true);
+      await syncServicesFromDatabase();
+      await syncBookingsFromDatabase();
+      if (eventPage) await api('/api/events').then((items) => { events = items; eventPage.dispatchEvent(new Event('vayro-events-loaded')); });
+    } catch (error) { setBackendStatus(false, error.message); }
+  })();
+  backendStart.then(() => {
+    if (backendOnline && eventPage) {
+      api('/api/events').then((items) => {
+        events = items;
+        eventPage.querySelector('[data-event].active')?.dispatchEvent(new Event('click'));
+      }).catch((error) => setBackendStatus(false, error.message));
+    }
+  });
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+

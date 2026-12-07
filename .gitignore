@@ -1,0 +1,12 @@
+node_modules/
+**/node_modules/
+frontend/.expo/
+frontend/dist/
+frontend/web-build/
+backend/.env
+frontend/.env
+**/.env
+**/.env.*
+!**/.env.example
+.vercel/
+*.log
