@@ -122,6 +122,58 @@ VAYRO has related records—accounts, listings, bookings, orders, messages, and 
 
 Hosted production database setup, live payment configuration and testing, deployment, broader end-to-end testing, and integrations with event-ticket booking companies.
 
+### “How did you make it work?” questions
+
+Use this simple explanation order: **what the user does → what the app sends → what the backend checks and saves → what the other user sees.**
+
+**How does the app talk to the database?**
+
+> The screen calls a function in the frontend API file. That sends a request to a Node.js route. The backend checks the session and the request, then reads or writes the matching MySQL tables and returns a response to the app.
+
+**How did you make sign-up and Buyer/Seller accounts work?**
+
+> The sign-up screen sends the name, email, password, and selected role to the registration route. The backend checks the input, hashes the password with a random salt, and saves the account and role in MySQL. Login checks the password hash and creates a session. The app stores the session token in secure device storage on Android and iOS, and browser storage for the web preview. Registration confirmation is shown in the app; email verification is not implemented yet.
+
+**How does a Seller’s service get to the Buyer’s screen?**
+
+> A Seller submits the service form. The backend saves the listing with the Seller’s account ID. Buyers load active service listings from the API. When a Buyer books one, the booking record stores the service ID, Buyer ID, and Seller ID, so it appears for the right two accounts.
+
+**How does the Seller accept a booking or set a negotiated price?**
+
+> The booking begins as pending. The Seller can confirm it through the booking route. For a negotiable listing, the Seller provides the agreed price when accepting, and the backend checks that it falls within the listed range. A fixed-price service cannot be changed during acceptance.
+
+**How did you make messaging and tracking specific to each request?**
+
+> Each message is saved with the booking or product-order ID and the sender’s account ID. The backend checks that the account belongs to that request and that its status allows messaging. The app then loads the conversation for that same request.
+
+**How does service payment happen after the job is complete?**
+
+> The booking moves through its statuses until the work is completed and confirmed. The payment route only initializes payment when the booking is awaiting payment. It asks Paystack to start the transaction, and the backend verifies the result before marking it paid. Live keys and a hosted database are still needed before a real production payment can be made.
+
+**How did you add card, bank transfer, and pay on delivery for Market?**
+
+> The order form records the Buyer’s selected method. Card and bank-transfer orders wait for the Seller to accept before online payment is initialized. Pay-on-delivery orders follow an order-status path without online checkout. The Seller’s status updates are checked against allowed transitions; cancellation is blocked once the order is in transit.
+
+**How did you stop Buyers from reviewing an item they did not receive?**
+
+> The review route checks that the signed-in Buyer owns the order, that the order is delivered, and that it is not sample data. It accepts a one-to-five-star rating and prevents the same order from being reviewed twice.
+
+**How are the fixed calendar events added?**
+
+> The backend creates the yearly Christmas Eve, Christmas, and Boxing Day dates and the next monthly New Month date when it builds the Events response. That keeps those fixed dates available without treating them as ordinary user-created listings.
+
+**How does dark mode stay selected?**
+
+> The Profile screen lets the user choose Light or Dark. The app saves that preference locally and uses the selected theme colors when it draws the screens.
+
+**What exactly is deployed?**
+
+> The code is pushed to a private GitHub repository, and the Vercel build settings are prepared. The public deployment has not been launched because the API needs a hosted MySQL database and production environment settings.
+
+**If they ask to see the code, where should we point?**
+
+> The mobile screens are in `frontend/src/screens`, API calls are in `frontend/src/api.js`, database tables are defined in `backend/schema.sql`, and backend routes and validation are in `backend/server.mjs`.
+
 ## Rehearsal and demo checklist
 
 - Agree on speaker order and replace “Speaker 1–6” with your names.
